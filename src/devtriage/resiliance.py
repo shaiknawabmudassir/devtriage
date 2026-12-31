@@ -31,7 +31,7 @@ def _is_retryable(exc: BaseException) -> bool:
     return False
 
 
-async def call_with_retry(
+async def call_with_retry[T](
     operation: Callable[[], Awaitable[T]],
     policy: RetryPolicy,
 ) -> T:
@@ -41,13 +41,13 @@ async def call_with_retry(
     for attempt in range(1, policy.max_attempts + 1):
         try:
             return await asyncio.wait_for(operation(), timeout=policy.attempt_timeout_sec)
-        except BaseException as exc:  # noqa: BLE001 - intentional boundary check
+        except BaseException as exc:
             last_exc = exc
             if attempt >= policy.max_attempts or not _is_retryable(exc):
                 raise
 
             exp_delay = min(policy.max_delay_sec, policy.base_delay_sec * (2 ** (attempt - 1)))
-            jitter = random.uniform(0.0, exp_delay * 0.25)  # noqa: S311
+            jitter = random.uniform(0.0, exp_delay * 0.25)
             await asyncio.sleep(exp_delay + jitter)
 
     assert last_exc is not None

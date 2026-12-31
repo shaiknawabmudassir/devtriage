@@ -1,6 +1,6 @@
 """Unit tests for retry/backoff behavior."""
 
-import asyncio
+
 import pytest
 
 from devtriage.config import RetryPolicy
@@ -15,7 +15,7 @@ async def test_retries_then_succeeds() -> None:
         nonlocal calls
         calls += 1
         if calls < 3:
-            raise asyncio.TimeoutError("transient timeout")
+            raise TimeoutError("transient timeout")
         return "ok"
 
     policy = RetryPolicy(max_attempts=3, base_delay_sec=0.01, max_delay_sec=0.05, attempt_timeout_sec=1.0)

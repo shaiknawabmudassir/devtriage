@@ -15,7 +15,7 @@ def _predict_with_retry_and_fallback(
     """Caller-side resilience wrapper: no retry on 4xx, bounded retries on 5xx/network."""
     last_exc: Exception | None = None
 
-    for attempt in range(1, max_retries + 1):
+    for _attempt in range(1, max_retries + 1):
         try:
             resp = client.post("/predict", json=payload)
             if 400 <= resp.status_code < 500:
